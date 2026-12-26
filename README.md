@@ -1,17 +1,20 @@
 # `@themesdev/ui-sdk-starter`
 
-Open-source MIT starter kit for [`vercel-labs/ui`](https://github.com/vercel-labs/ui) (`@ui-sdk/core` + `@ui-sdk/core/agent`) built by [themes.dev](https://www.themes.dev/).
+Five open-source starter items for the official shadcn UI SDK kit, by [themes.dev](https://www.themes.dev/). They use the kit's own parts from `components/ui/`, which the shadcn CLI adds with them.
 
-## What is included
+- `ui-sdk-command`: a command palette with groups, search and shortcuts
+- `ui-sdk-pricing`: three plans with a yearly or monthly switch
+- `ui-sdk-tabs`: tabs with a panel per step
+- `ui-sdk-accordion`: questions and answers
+- `ui-sdk-hero`: a hero with an install command per package manager
 
-- **Core behavior primitives** (`@ui-sdk/core`): `createPopup`, `createSelection`, `createRovingFocus`, and `createTypeahead` with a zero-dependency local runtime fallback.
-- **Agent-drivable descriptors** (`@ui-sdk/core/agent`): `defineAgentBehavior` and WebMCP (`toWebMcpTools`) bindings so AI agents can inspect live UI state and invoke actions deterministically.
-- **5 MIT starter blocks & components**:
-  1. `ui-sdk-command` — Agent-ready command palette with typeahead & roving focus
-  2. `ui-sdk-pricing` — Interactive billing-cycle & tier selection pricing matrix
-  3. `ui-sdk-tabs` — Roving-focus tabs with agent state inspection
-  4. `ui-sdk-accordion` — Multi/single disclosure accordion with agent expand/collapse actions
-  5. `ui-sdk-hero` — Conversion hero with interactive quick-switcher and agent-triggerable CTA
+Start with a project on the kit:
+
+```bash
+npx shadcn@latest init -t vite -b ui-sdk
+```
+
+An agent can read and use every part on the page through `createAgent` from `@ui-sdk/react/agent`; the items need no code of their own for it.
 
 ## Install via shadcn CLI
 
@@ -39,9 +42,9 @@ Or configure `@themesdev` in `components.json` with the `ui-sdk` base:
 }
 ```
 
-## Want all 2,400+ Pro blocks across all 4 primitive bases?
+## More
 
-Explore [themes.dev/shadcn/bases/](https://www.themes.dev/shadcn/bases/) and [themes.dev/pricing/](https://www.themes.dev/pricing/) for Base UI, Radix UI, React Aria, and `vercel-labs/ui` registry access.
+All blocks and components: [themes.dev/shadcn/bases/](https://www.themes.dev/shadcn/bases/).
 
 ## License
 

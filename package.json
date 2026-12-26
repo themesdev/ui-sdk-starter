@@ -1,7 +1,7 @@
 {
   "name": "@themesdev/ui-sdk-starter",
-  "version": "0.1.0",
-  "description": "MIT-licensed vercel-labs/ui (@ui-sdk/core + @ui-sdk/core/agent) starter blocks and agent-ready behavior primitives by themes.dev.",
+  "version": "0.2.0",
+  "description": "Five MIT-licensed starter blocks for the official shadcn UI SDK kit (shadcn init -b ui-sdk), by themes.dev.",
   "license": "MIT",
   "type": "module",
   "homepage": "https://www.themes.dev/shadcn/bases/",
@@ -9,26 +9,15 @@
     "type": "git",
     "url": "https://github.com/themesdev/ui-sdk-starter"
   },
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
   "exports": {
-    ".": "./src/index.ts",
-    "./core": "./src/lib/ui-sdk-core.ts",
-    "./agent": "./src/lib/ui-sdk-agent.ts"
+    ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ui-sdk/core": "^0.1.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.0.0",
-    "tailwindcss": "^4.0.0"
+    "@ui-sdk/react": "^0.1.0-beta.26",
+    "lucide-react": "^1.0.0"
   },
-  "devDependencies": {
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "typescript": "^5.9.0"
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

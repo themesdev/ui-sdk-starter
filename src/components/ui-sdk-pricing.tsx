@@ -1,208 +1,102 @@
-'use client';
+"use client"
 
-import * as React from 'react';
-import { createSelection } from '@ui-sdk/core';
-import { defineAgentBehavior } from '@ui-sdk/core/agent';
-import { Check } from 'lucide-react';
-import { cn } from '../lib/utils';
+import * as React from "react"
+import { Check } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { cn } from "@/lib/utils"
+
+export type PricingCycle = "monthly" | "annual"
 
 export interface PricingTier {
-  id: string;
-  name: string;
-  tagline: string;
-  monthlyPrice: number;
-  annualPrice: number;
-  features: string[];
-  featured?: boolean;
+  id: string
+  name: string
+  tagline: string
+  /** Price per month, when paid by the month. */
+  monthlyPrice: number
+  /** Price per month, when paid by the year. */
+  annualPrice: number
+  features: string[]
+  featured?: boolean
 }
 
 export interface UiSdkPricingProps {
-  heading?: string;
-  subheading?: string;
-  tiers?: PricingTier[];
-  defaultCycle?: 'monthly' | 'annual';
-  defaultTierId?: string;
-  onSelectTier?: (tier: PricingTier, cycle: 'monthly' | 'annual') => void;
-  className?: string;
+  heading?: string
+  subheading?: string
+  tiers?: PricingTier[]
+  defaultCycle?: PricingCycle
+  onSelectTier?: (tier: PricingTier, cycle: PricingCycle) => void
+  className?: string
 }
 
-export const uiSdkPricingDefaults: Required<Omit<UiSdkPricingProps, 'onSelectTier' | 'className'>> = {
-  heading: 'Predictable pricing for teams & AI agents',
-  subheading: 'Switch billing cycles or select a plan via click, keyboard, or agent action.',
-  defaultCycle: 'annual',
-  defaultTierId: 'pro',
+export const uiSdkPricingDefaults: Required<Omit<UiSdkPricingProps, "onSelectTier" | "className">> = {
+  heading: "Pick a plan",
+  subheading: "Pay by the month, or by the year for less.",
+  defaultCycle: "annual",
   tiers: [
-    {
-      id: 'starter',
-      name: 'Starter',
-      tagline: 'MIT open-source components and behavior primitives.',
-      monthlyPrice: 0,
-      annualPrice: 0,
-      features: ['@ui-sdk/core primitives', '@ui-sdk/core/agent descriptors', '5 MIT starter blocks'],
-    },
-    {
-      id: 'pro',
-      name: 'UI Pro',
-      tagline: 'Full 4-base registry, 38 themes, Showpieces & Studio.',
-      monthlyPrice: 24,
-      annualPrice: 199,
-      featured: true,
-      features: ['Base UI + Radix + React Aria + UI SDK', 'All 2,400+ blocks & app screens', 'MCP server & WebMCP tools'],
-    },
-    {
-      id: 'team',
-      name: 'Agency Team',
-      tagline: '5 seats, Sanity Page Builder & unlimited client projects.',
-      monthlyPrice: 49,
-      annualPrice: 399,
-      features: ['5 team seats included', 'Next.js + Sanity Page Builder', 'Client handover ready'],
-    },
+    { id: "solo", name: "Solo", tagline: "For one person.", monthlyPrice: 12, annualPrice: 10, features: ["3 projects", "Export to CSV", "Email support"] },
+    { id: "team", name: "Team", tagline: "For a team that works together.", monthlyPrice: 36, annualPrice: 30, featured: true, features: ["Unlimited projects", "10 members", "Shared templates"] },
+    { id: "company", name: "Company", tagline: "For several teams.", monthlyPrice: 90, annualPrice: 75, features: ["50 members", "Single sign-on", "Support within one hour"] },
   ],
-};
+}
 
 export function UiSdkPricing(props: UiSdkPricingProps) {
-  const heading = props.heading ?? uiSdkPricingDefaults.heading;
-  const subheading = props.subheading ?? uiSdkPricingDefaults.subheading;
-  const tiers = props.tiers ?? uiSdkPricingDefaults.tiers;
-
-  const [cycle, setCycle] = React.useState<'monthly' | 'annual'>(props.defaultCycle ?? uiSdkPricingDefaults.defaultCycle);
-  const [selectedTier, setSelectedTier] = React.useState<string>(props.defaultTierId ?? uiSdkPricingDefaults.defaultTierId);
-
-  const cycleSelection = React.useMemo(
-    () =>
-      createSelection<'monthly' | 'annual'>({
-        mode: 'single',
-        disallowEmpty: true,
-        selected: [cycle],
-        onSelectionChange: (next) => next[0] && setCycle(next[0]),
-      }),
-    [cycle],
-  );
-
-  const tierSelection = React.useMemo(
-    () =>
-      createSelection<string>({
-        mode: 'single',
-        disallowEmpty: true,
-        selected: [selectedTier],
-        onSelectionChange: (next) => {
-          const id = next[0];
-          if (!id) return;
-          setSelectedTier(id);
-          const found = tiers.find((t) => t.id === id);
-          if (found) props.onSelectTier?.(found, cycle);
-        },
-      }),
-    [selectedTier, tiers, props, cycle],
-  );
-
-  const agent = React.useMemo(
-    () =>
-      defineAgentBehavior({
-        id: 'ui-sdk-pricing',
-        name: heading,
-        description: 'Interactive pricing matrix with billing cycle and plan selection.',
-        getState: () => ({ cycle, selectedTier }),
-        actions: {
-          setCycle: {
-            description: 'Switch between monthly and annual billing.',
-            parameters: { cycle: { type: 'string', enum: ['monthly', 'annual'], description: 'Billing cycle.', required: true } },
-            handler: ({ cycle: next }: { cycle: 'monthly' | 'annual' }) => setCycle(next),
-          },
-          selectTier: {
-            description: 'Select a pricing tier by id.',
-            parameters: { id: { type: 'string', description: 'Tier id.', required: true } },
-            handler: ({ id }: { id: string }) => {
-              tierSelection.select(id);
-              return tiers.find((t) => t.id === id) ?? null;
-            },
-          },
-        },
-      }),
-    [heading, cycle, selectedTier, tierSelection, tiers],
-  );
-
+  const c = { ...uiSdkPricingDefaults, ...props }
+  const [cycle, setCycle] = React.useState<PricingCycle>(c.defaultCycle)
   return (
-    <section className={cn('mx-auto w-full max-w-5xl py-12', props.className)} {...agent.getDataAttributes()}>
+    <section className={cn("mx-auto w-full max-w-5xl py-12", c.className)}>
       <div className="flex flex-col items-center gap-4 text-center">
-        <h2 className="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{heading}</h2>
-        <p className="max-w-xl text-sm text-zinc-600 dark:text-zinc-400">{subheading}</p>
-        <div role="radiogroup" aria-label="Billing cycle" className="inline-flex rounded-full border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-900">
-          {(['annual', 'monthly'] as const).map((mode) => {
-            const active = cycleSelection.isSelected(mode);
-            return (
-              <button
-                key={mode}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => cycleSelection.select(mode)}
-                className={cn(
-                  'rounded-full px-4 py-1.5 text-xs font-medium capitalize transition-colors',
-                  active ? 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950' : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50',
-                )}
-              >
-                {mode}
-              </button>
-            );
-          })}
-        </div>
+        <h2 className="text-3xl font-semibold tracking-tight">{c.heading}</h2>
+        <p className="max-w-xl text-base text-muted-foreground">{c.subheading}</p>
+        <ToggleGroup
+          aria-label="Billing"
+          variant="outline"
+          spacing={0}
+          value={[cycle]}
+          onValueChange={(next) => {
+            const to = next[0]
+            if (to === "monthly" || to === "annual") setCycle(to)
+          }}
+        >
+          <ToggleGroupItem value="annual">Yearly</ToggleGroupItem>
+          <ToggleGroupItem value="monthly">Monthly</ToggleGroupItem>
+        </ToggleGroup>
       </div>
-
-      <div className="mt-10 grid gap-6 md:grid-cols-3">
-        {tiers.map((tier) => {
-          const isSelected = tierSelection.isSelected(tier.id);
-          const price = cycle === 'annual' ? tier.annualPrice : tier.monthlyPrice;
-          return (
-            <div
-              key={tier.id}
-              data-selected={isSelected ? '' : undefined}
-              className={cn(
-                'flex flex-col justify-between rounded-2xl border p-6 transition-shadow',
-                isSelected
-                  ? 'border-zinc-950 bg-zinc-50/70 shadow-md dark:border-zinc-100 dark:bg-zinc-900/70'
-                  : 'border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950',
-              )}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">{tier.name}</h3>
-                  {tier.featured ? (
-                    <span className="rounded-full bg-zinc-950 px-2.5 py-0.5 text-[11px] font-medium text-white dark:bg-zinc-100 dark:text-zinc-950">
-                      Popular
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{tier.tagline}</p>
-                <div className="mt-6 flex items-baseline gap-1">
-                  <span className="text-3xl font-semibold tracking-tight tabular-nums text-zinc-950 dark:text-zinc-50">${price}</span>
-                  <span className="text-xs text-zinc-500">{price === 0 ? 'forever' : cycle === 'annual' ? 'once / year' : '/ month'}</span>
-                </div>
-                <ul className="mt-6 space-y-2.5 text-sm text-zinc-700 dark:text-zinc-300">
-                  {tier.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
-                      <Check className="mt-0.5 size-4 shrink-0 text-zinc-900 dark:text-zinc-100" aria-hidden="true" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button
-                {...tierSelection.getItemProps(tier.id)}
-                type="button"
-                className={cn(
-                  'mt-8 w-full rounded-xl px-4 py-2.5 text-sm font-medium transition-colors',
-                  isSelected
-                    ? 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950'
-                    : 'border border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-900',
-                )}
-              >
-                {isSelected ? 'Selected plan' : `Choose ${tier.name}`}
-              </button>
-            </div>
-          );
-        })}
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {c.tiers.map((tier) => (
+          <Card key={tier.id}>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between gap-2 text-lg">
+                {tier.name}
+                {tier.featured ? <Badge>Popular</Badge> : null}
+              </CardTitle>
+              <CardDescription className="text-[15px]">{tier.tagline}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1">
+              <p className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-semibold tracking-tight tabular-nums">${cycle === "annual" ? tier.annualPrice : tier.monthlyPrice}</span>
+                <span className="text-sm text-muted-foreground">a month{cycle === "annual" ? ", paid yearly" : ""}</span>
+              </p>
+              <ul className="mt-5 space-y-2 text-[15px]">
+                {tier.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2">
+                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+            <CardFooter>
+              <Button className="w-full" variant={tier.featured ? "default" : "outline"} onClick={() => c.onSelectTier?.(tier, cycle)}>
+                Choose {tier.name}
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
       </div>
     </section>
-  );
+  )
 }

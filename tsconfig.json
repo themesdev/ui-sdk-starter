@@ -12,10 +12,14 @@
     "isolatedModules": true,
     "baseUrl": ".",
     "paths": {
-      "@ui-sdk/core": ["./src/lib/ui-sdk-core.ts"],
-      "@ui-sdk/core/agent": ["./src/lib/ui-sdk-agent.ts"],
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts"
+  ]
 }
